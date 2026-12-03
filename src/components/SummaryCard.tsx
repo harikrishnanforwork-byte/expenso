@@ -1,11 +1,12 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { COLORS } from '../constants/categories';
-import { Expense, TimeFilter } from '../types/expense';
+import { CategoryMeta, Expense, TimeFilter } from '../types/expense';
 import { calculateCategoryBreakdown, formatCurrency } from '../utils/format';
 
 interface SummaryCardProps {
   expenses: Expense[];
+  categories: CategoryMeta[];
   timeFilter: TimeFilter;
 }
 
@@ -15,11 +16,15 @@ const PERIOD_LABELS: Record<TimeFilter, string> = {
   all: 'All-Time Spend',
 };
 
-export function SummaryCard({ expenses, timeFilter }: SummaryCardProps) {
+export function SummaryCard({
+  expenses,
+  categories,
+  timeFilter,
+}: SummaryCardProps) {
   const total = expenses.reduce((sum, item) => sum + item.amount, 0);
   const count = expenses.length;
   const average = count > 0 ? total / count : 0;
-  const breakdown = calculateCategoryBreakdown(expenses);
+  const breakdown = calculateCategoryBreakdown(expenses, categories);
 
   return (
     <View style={styles.card}>

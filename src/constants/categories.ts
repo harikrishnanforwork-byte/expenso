@@ -1,6 +1,6 @@
-import { CategoryMeta, ExpenseCategory } from '../types/expense';
+import { CategoryMeta } from '../types/expense';
 
-export const CATEGORIES: CategoryMeta[] = [
+export const DEFAULT_CATEGORIES: CategoryMeta[] = [
   {
     id: 'food',
     label: 'Food',
@@ -45,14 +45,43 @@ export const CATEGORIES: CategoryMeta[] = [
   },
 ];
 
-export const CATEGORY_MAP: Record<ExpenseCategory, CategoryMeta> =
-  CATEGORIES.reduce(
-    (acc, category) => {
-      acc[category.id] = category;
-      return acc;
-    },
-    {} as Record<ExpenseCategory, CategoryMeta>,
-  );
+export const FALLBACK_CATEGORY: CategoryMeta = {
+  id: 'other',
+  label: 'Other',
+  emoji: '🏷️',
+  color: '#475569',
+  tint: '#E2E8F0',
+};
+
+export const CUSTOM_CATEGORY_EMOJIS = [
+  '🏷️',
+  '🏋️',
+  '💊',
+  '📚',
+  '✈️',
+  '🐾',
+  '🎁',
+  '📱',
+];
+
+export const CUSTOM_CATEGORY_PALETTES: { color: string; tint: string }[] = [
+  { color: '#7C3AED', tint: '#EDE9FE' },
+  { color: '#0D9488', tint: '#CCFBF1' },
+  { color: '#EA580C', tint: '#FFEDD5' },
+  { color: '#2563EB', tint: '#DBEAFE' },
+  { color: '#BE123C', tint: '#FFE4E6' },
+  { color: '#475569', tint: '#E2E8F0' },
+];
+
+/** Builds an ID-keyed lookup map from an ordered category list. */
+export function buildCategoryMap(
+  categories: CategoryMeta[],
+): Record<string, CategoryMeta> {
+  return categories.reduce<Record<string, CategoryMeta>>((acc, category) => {
+    acc[category.id] = category;
+    return acc;
+  }, {});
+}
 
 export const COLORS = {
   background: '#F4F6FA',

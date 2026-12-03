@@ -1,17 +1,23 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { CATEGORY_MAP, COLORS } from '../constants/categories';
-import { Expense } from '../types/expense';
+import { COLORS, FALLBACK_CATEGORY } from '../constants/categories';
+import { CategoryMeta, Expense } from '../types/expense';
 import { formatCurrency, formatExpenseDate } from '../utils/format';
 
 interface ExpenseItemProps {
   expense: Expense;
+  categoryMap: Record<string, CategoryMeta>;
   onEdit: (expense: Expense) => void;
   onDelete: (id: string) => void;
 }
 
-export function ExpenseItem({ expense, onEdit, onDelete }: ExpenseItemProps) {
-  const category = CATEGORY_MAP[expense.category] ?? CATEGORY_MAP.food;
+export function ExpenseItem({
+  expense,
+  categoryMap,
+  onEdit,
+  onDelete,
+}: ExpenseItemProps) {
+  const category = categoryMap[expense.category] ?? FALLBACK_CATEGORY;
 
   return (
     <Pressable

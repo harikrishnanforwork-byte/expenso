@@ -14,9 +14,23 @@ import { AddExpenseModal } from './src/components/AddExpenseModal';
 import { ExpenseItem } from './src/components/ExpenseItem';
 import { FilterBar } from './src/components/FilterBar';
 import { SummaryCard } from './src/components/SummaryCard';
-import { COLORS } from './src/constants/categories';
-import { loadExpenses, saveExpenses } from './src/storage/expenseStorage';
-import { Expense, ExpenseCategory, TimeFilter } from './src/types/expense';
+import {
+  buildCategoryMap,
+  COLORS,
+  DEFAULT_CATEGORIES,
+} from './src/constants/categories';
+import {
+  loadCustomCategories,
+  loadExpenses,
+  saveCustomCategories,
+  saveExpenses,
+} from './src/storage/expenseStorage';
+import {
+  CategoryMeta,
+  Expense,
+  ExpenseCategory,
+  TimeFilter,
+} from './src/types/expense';
 import { filterExpenses } from './src/utils/format';
 
 function createExpenseId(): string {
@@ -25,6 +39,7 @@ function createExpenseId(): string {
 
 function ExpenseLogScreen() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [customCategories, setCustomCategories] = useState<CategoryMeta[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('today');
   const [categoryFilter, setCategoryFilter] = useState<ExpenseCategory | 'all'>(
@@ -35,12 +50,15 @@ function ExpenseLogScreen() {
 
   useEffect(() => {
     let active = true;
-    loadExpenses().then((stored) => {
-      if (active) {
-        setExpenses(stored);
-        setHydrated(true);
-      }
-    });
+    Promise.all([loadExpenses(), loadCustomCategories()]).then(
+      ([storedExpenses, storedCategories]) => {
+        if (active) {
+          setExpenses(storedExpenses);
+          setCustomCategories(storedCategories);
+          setHydrated(true);
+        }
+      },
+    );
     return () => {
       active = false;
     };
@@ -52,6 +70,23 @@ function ExpenseLogScreen() {
     }
     saveExpenses(expenses);
   }, [expenses, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) {
+      return;
+    }
+    saveCustomCategories(customCategories);
+  }, [customCategories, hydrated]);
+
+  const allCategories = useMemo(
+    () => [...DEFAULT_CATEGORIES, ...customCategories],
+    [customCategories],
+  );
+
+  const categoryMap = useMemo(
+    () => buildCategoryMap(allCategories),
+    [allCategories],
+  );
 
   const periodExpenses = useMemo(
     () => filterExpenses(expenses, timeFilter, 'all'),
@@ -71,6 +106,26 @@ function ExpenseLogScreen() {
   const handleOpenEdit = (expense: Expense) => {
     setEditingExpense(expense);
     setModalVisible(true);
+  };
+
+  const handleAddCategory = (newCategory: CategoryMeta): CategoryMeta => {
+    const existing = allCategories.find(
+      (item) => item.label.toLowerCase() === newCategory.label.toLowerCase(),
+    );
+    if (existing) {
+      return existing;
+    }
+    setCustomCategories((prev) => [...prev, newCategory]);
+    return newCategory;
+  };
+
+  const handleDeleteCategory = (categoryId: string) => {
+    setCustomCategories((prev) =>
+      prev.filter((item) => item.id !== categoryId),
+    );
+    if (categoryFilter === categoryId) {
+      setCategoryFilter('all');
+    }
   };
 
   const handleSaveExpense = (payload: {
@@ -115,7 +170,10 @@ function ExpenseLogScreen() {
       return;
     }
     if (Platform.OS === 'web') {
-      if (typeof window !== 'undefined' && window.confirm('Clear all saved expenses?')) {
+      if (
+        typeof window !== 'undefined' &&
+        window.confirm('Clear all saved expenses?')
+      ) {
         setExpenses([]);
       }
       return;
@@ -158,8 +216,13 @@ function ExpenseLogScreen() {
           contentContainerStyle={styles.listContent}
           ListHeaderComponent={
             <>
-              <SummaryCard expenses={periodExpenses} timeFilter={timeFilter} />
+              <SummaryCard
+                expenses={periodExpenses}
+                categories={allCategories}
+                timeFilter={timeFilter}
+              />
               <FilterBar
+                categories={allCategories}
                 timeFilter={timeFilter}
                 onChangeTimeFilter={setTimeFilter}
                 categoryFilter={categoryFilter}
@@ -170,6 +233,7 @@ function ExpenseLogScreen() {
           renderItem={({ item }) => (
             <ExpenseItem
               expense={item}
+              categoryMap={categoryMap}
               onEdit={handleOpenEdit}
               onDelete={handleDeleteExpense}
             />
@@ -200,6 +264,9 @@ function ExpenseLogScreen() {
       <AddExpenseModal
         visible={modalVisible}
         editingExpense={editingExpense}
+        categories={allCategories}
+        onAddCategory={handleAddCategory}
+        onDeleteCategory={handleDeleteCategory}
         onClose={() => {
           setModalVisible(false);
           setEditingExpense(null);

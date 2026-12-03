@@ -1,4 +1,4 @@
-import { CATEGORIES } from '../constants/categories';
+import { DEFAULT_CATEGORIES, FALLBACK_CATEGORY } from '../constants/categories';
 import { CategoryMeta, Expense, ExpenseCategory, TimeFilter } from '../types/expense';
 
 /** Formats a numeric amount into a clean INR string. */
@@ -92,28 +92,46 @@ export interface CategoryBreakdownItem {
 /** Computes sorted non-zero spending totals per category. */
 export function calculateCategoryBreakdown(
   expenses: Expense[],
+  categories: CategoryMeta[] = DEFAULT_CATEGORIES,
 ): CategoryBreakdownItem[] {
   const grandTotal = expenses.reduce((sum, item) => sum + item.amount, 0);
   if (grandTotal <= 0) {
     return [];
   }
 
+  const knownIds = new Set(categories.map((category) => category.id));
   const totalsByCategory = new Map<ExpenseCategory, number>();
+  let fallbackTotal = 0;
+
   for (const expense of expenses) {
-    totalsByCategory.set(
-      expense.category,
-      (totalsByCategory.get(expense.category) ?? 0) + expense.amount,
-    );
+    if (knownIds.has(expense.category)) {
+      totalsByCategory.set(
+        expense.category,
+        (totalsByCategory.get(expense.category) ?? 0) + expense.amount,
+      );
+    } else {
+      fallbackTotal += expense.amount;
+    }
   }
 
-  return CATEGORIES.map((category) => {
-    const total = totalsByCategory.get(category.id) ?? 0;
-    return {
-      category,
-      total,
-      percentage: (total / grandTotal) * 100,
-    };
-  })
-    .filter((entry) => entry.total > 0)
-    .sort((a, b) => b.total - a.total);
+  const items = categories
+    .map((category) => {
+      const total = totalsByCategory.get(category.id) ?? 0;
+      return {
+        category,
+        total,
+        percentage: (total / grandTotal) * 100,
+      };
+    })
+    .filter((entry) => entry.total > 0);
+
+  if (fallbackTotal > 0) {
+    items.push({
+      category: FALLBACK_CATEGORY,
+      total: fallbackTotal,
+      percentage: (fallbackTotal / grandTotal) * 100,
+    });
+  }
+
+  return items.sort((a, b) => b.total - a.total);
 }

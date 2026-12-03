@@ -6,10 +6,11 @@ import {
   Text,
   View,
 } from 'react-native';
-import { CATEGORIES, COLORS } from '../constants/categories';
-import { ExpenseCategory, TimeFilter } from '../types/expense';
+import { COLORS } from '../constants/categories';
+import { CategoryMeta, ExpenseCategory, TimeFilter } from '../types/expense';
 
 interface FilterBarProps {
+  categories: CategoryMeta[];
   timeFilter: TimeFilter;
   onChangeTimeFilter: (filter: TimeFilter) => void;
   categoryFilter: ExpenseCategory | 'all';
@@ -23,6 +24,7 @@ const TIME_OPTIONS: { id: TimeFilter; label: string }[] = [
 ];
 
 export function FilterBar({
+  categories,
   timeFilter,
   onChangeTimeFilter,
   categoryFilter,
@@ -71,7 +73,7 @@ export function FilterBar({
           </Text>
         </Pressable>
 
-        {CATEGORIES.map((category) => {
+        {categories.map((category) => {
           const active = categoryFilter === category.id;
           return (
             <Pressable

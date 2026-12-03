@@ -1,10 +1,4 @@
-export type ExpenseCategory =
-  | 'food'
-  | 'coffee'
-  | 'transit'
-  | 'shopping'
-  | 'bills'
-  | 'fun';
+export type ExpenseCategory = string;
 
 export type TimeFilter = 'today' | 'week' | 'all';
 
@@ -14,6 +8,7 @@ export interface CategoryMeta {
   emoji: string;
   color: string;
   tint: string;
+  isCustom?: boolean;
 }
 
 export interface Expense {
