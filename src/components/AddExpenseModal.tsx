@@ -25,7 +25,7 @@ interface AddExpenseModalProps {
   }) => void;
 }
 
-const QUICK_AMOUNTS = [5, 10, 15, 25, 50];
+const QUICK_AMOUNTS = [50, 100, 200, 500, 1000];
 
 export function AddExpenseModal({
   visible,
@@ -72,7 +72,7 @@ export function AddExpenseModal({
   const handleSubmit = () => {
     const parsedAmount = Number.parseFloat(amountText);
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      setError('Enter an amount greater than $0.00');
+      setError('Enter an amount greater than ₹0.00');
       return;
     }
 
@@ -115,7 +115,7 @@ export function AddExpenseModal({
           <ScrollView showsVerticalScrollIndicator={false}>
             <Text style={styles.label}>Amount</Text>
             <View style={styles.amountBox}>
-              <Text style={styles.currencyPrefix}>$</Text>
+              <Text style={styles.currencyPrefix}>₹</Text>
               <TextInput
                 value={amountText}
                 onChangeText={handleAmountChange}
@@ -137,7 +137,7 @@ export function AddExpenseModal({
                   }}
                   style={styles.presetChip}
                 >
-                  <Text style={styles.presetText}>+${preset}</Text>
+                  <Text style={styles.presetText}>+₹{preset}</Text>
                 </Pressable>
               ))}
             </View>
@@ -148,7 +148,7 @@ export function AddExpenseModal({
             <TextInput
               value={title}
               onChangeText={setTitle}
-              placeholder={`e.g., Lunch, Latte, Bus pass`}
+              placeholder="e.g., Chai, Lunch, Metro"
               placeholderTextColor={COLORS.textMuted}
               maxLength={50}
               returnKeyType="done"

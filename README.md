@@ -3,7 +3,7 @@
 A simple front-end React Native (Expo + TypeScript) expense tracker with local device storage.
 
 ## Features
-- **Quick logging:** Enter an amount (or tap `+$5` / `+$10` / `+$15` / `+$25` / `+$50`), optional note, and category.
+- **Quick logging:** Enter an amount (or tap `+₹50` / `+₹100` / `+₹200` / `+₹500` / `+₹1000`), optional note, and category.
 - **Edit & remove:** Tap any expense to edit it, or tap **Remove** to delete it.
 - **Summary card:** View total spend, entry count, average spend, and a category breakdown bar.
 - **Filters:** Switch between **Today**, **7 Days**, and **All**, plus category filter chips.

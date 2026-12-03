@@ -1,9 +1,16 @@
 import { CATEGORIES } from '../constants/categories';
 import { CategoryMeta, Expense, ExpenseCategory, TimeFilter } from '../types/expense';
 
-/** Formats a numeric amount into a clean USD string. */
+/** Formats a numeric amount into a clean INR string. */
 export function formatCurrency(amount: number): string {
-  return `$${amount.toFixed(2)}`;
+  try {
+    return `₹${amount.toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+  } catch {
+    return `₹${amount.toFixed(2)}`;
+  }
 }
 
 /** Checks whether two Date instances fall on the same local calendar day. */
